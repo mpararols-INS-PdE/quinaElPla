@@ -156,6 +156,9 @@ body {
 }
 
 .top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   position: relative;
 }
 
@@ -164,6 +167,23 @@ body {
   height: 40px;
   padding: 8px;
   justify-content: center;
+}
+
+.fullscreen-toggle {
+  width: 44px;
+  height: 40px;
+  padding: 8px;
+  justify-content: center;
+}
+
+.fullscreen-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.fullscreen-toggle polyline {
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .menu-toggle svg {
@@ -302,6 +322,43 @@ body {
   grid-template-columns: 1fr 3fr;
   gap: 16px;
   align-items: stretch;
+}
+
+body.fullscreen-mode .app {
+  max-width: none;
+  width: 100vw;
+  min-height: 100vh;
+  padding: 10px 12px 12px;
+  gap: 12px;
+}
+
+body.fullscreen-mode .hero {
+  padding: 10px 12px;
+}
+
+body.fullscreen-mode .content-grid {
+  grid-template-columns: minmax(320px, 30vw) 1fr;
+  min-height: calc(100vh - 110px);
+  gap: 12px;
+}
+
+body.fullscreen-mode .display,
+body.fullscreen-mode .grid-section {
+  height: 100%;
+}
+
+body.fullscreen-mode .big-number {
+  width: min(100%, 360px);
+  font-size: clamp(84px, 14vh, 180px);
+}
+
+body.fullscreen-mode .grid {
+  gap: 10px;
+}
+
+body.fullscreen-mode .cell {
+  padding: 14px 6px;
+  font-size: clamp(16px, 1.8vw, 30px);
 }
 
 .display {
@@ -662,6 +719,45 @@ button:disabled {
   color: #0b1222;
   border-color: var(--accent);
   transform: scale(1.02);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 14, 24, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 80;
+}
+
+.modal-card {
+  width: min(460px, 100%);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+  padding: 16px;
+}
+
+.modal-card h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.modal-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.modal-actions {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
 }
 
 @media (max-width: 960px) {

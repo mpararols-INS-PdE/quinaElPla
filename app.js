@@ -11,6 +11,9 @@
   const drawnLabel = document.getElementById('drawn-count');
   const drawBtn = document.getElementById('draw-btn');
   const resetBtn = document.getElementById('reset-btn');
+  const resetConfirmDialog = document.getElementById('reset-confirm-dialog');
+  const resetConfirmBtn = document.getElementById('reset-confirm-btn');
+  const resetCancelBtn = document.getElementById('reset-cancel-btn');
   const fullscreenBtn = document.getElementById('fullscreen-btn');
   const menuToggle = document.getElementById('menu-toggle');
   const topMenu = document.getElementById('top-menu');
@@ -53,6 +56,7 @@
   let drawAnimationTimeout = null;
   let drawAnimationResolve = null;
   let drawAnimationRunId = 0;
+  let resetDialogLastFocus = null;
   let currentMode = 'random';
   let ocrWorker = null;
   let ocrWorkerPromise = null;
@@ -90,6 +94,18 @@
   // Events principals
   drawBtn?.addEventListener('click', drawNumber);
   resetBtn?.addEventListener('click', requestResetGame);
+  resetConfirmBtn?.addEventListener('click', () => {
+    closeResetDialog();
+    resetGame();
+  });
+  resetCancelBtn?.addEventListener('click', () => {
+    closeResetDialog({ restoreFocus: true });
+  });
+  resetConfirmDialog?.addEventListener('click', (event) => {
+    if (event.target === resetConfirmDialog) {
+      closeResetDialog({ restoreFocus: true });
+    }
+  });
   fullscreenBtn?.addEventListener('click', toggleFullscreen);
   menuToggle?.addEventListener('click', toggleTopMenu);
   [themeAutoInput, themeDarkInput, themeLightInput].forEach((input) => {
@@ -116,6 +132,10 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      if (resetConfirmDialog && !resetConfirmDialog.hidden) {
+        closeResetDialog({ restoreFocus: true });
+        return;
+      }
       if (topMenu && !topMenu.hidden) {
         closeTopMenu({ restoreFocus: true });
       }
@@ -314,9 +334,27 @@
 
   // Reinicia la partida
   function requestResetGame() {
-    const shouldReset = window.confirm('Si continues, s\'eliminaran tots els números entrats fins ara. Vols continuar?');
-    if (!shouldReset) return;
-    resetGame();
+    openResetDialog();
+  }
+
+  function openResetDialog() {
+    if (!resetConfirmDialog) {
+      resetGame();
+      return;
+    }
+    closeTopMenu();
+    resetDialogLastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    resetConfirmDialog.hidden = false;
+    resetConfirmBtn?.focus();
+  }
+
+  function closeResetDialog({ restoreFocus = false } = {}) {
+    if (!resetConfirmDialog) return;
+    resetConfirmDialog.hidden = true;
+    if (restoreFocus && resetDialogLastFocus) {
+      resetDialogLastFocus.focus();
+    }
+    resetDialogLastFocus = null;
   }
 
   async function toggleFullscreen() {
@@ -340,7 +378,10 @@
   function updateFullscreenButtonLabel() {
     if (!fullscreenBtn) return;
     const active = Boolean(document.fullscreenElement);
-    fullscreenBtn.textContent = active ? 'Sortir de pantalla completa' : 'Pantalla completa';
+    document.body.classList.toggle('fullscreen-mode', active);
+    const label = active ? 'Sortir de pantalla completa' : 'Activa pantalla completa';
+    fullscreenBtn.setAttribute('aria-label', label);
+    fullscreenBtn.setAttribute('title', label);
   }
 
   function resetGame() {

@@ -22,6 +22,15 @@
         <span class="pill" id="remaining">Restants: 90</span>
         <span class="pill" id="drawn-count">Trets: 0</span>
         <div class="top-actions">
+          <button class="pill-btn fullscreen-toggle" id="fullscreen-btn" type="button" aria-label="Activa pantalla completa" title="Activa pantalla completa">
+            <svg viewBox="0 0 24 24" role="presentation" aria-hidden="true">
+              <polyline points="8,4 4,4 4,8"></polyline>
+              <polyline points="16,4 20,4 20,8"></polyline>
+              <polyline points="4,16 4,20 8,20"></polyline>
+              <polyline points="20,16 20,20 16,20"></polyline>
+            </svg>
+            <span class="sr-only">Pantalla completa</span>
+          </button>
           <button class="pill-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="top-menu" type="button">
             <svg viewBox="0 0 24 24" role="presentation" aria-hidden="true">
               <line x1="4" y1="7" x2="20" y2="7"></line>
@@ -33,7 +42,6 @@
 
           <div class="top-menu" id="top-menu" hidden>
             <button class="ghost menu-action" id="reset-btn" type="button">Nova partida</button>
-            <button class="ghost menu-action" id="fullscreen-btn" type="button">Pantalla completa</button>
             <a class="ghost link-btn menu-action" href="cartons.html" target="_blank" rel="noopener noreferrer">Genera cartrons</a>
 
             <div class="menu-field">
@@ -98,6 +106,18 @@
       </section>
     </section>
   </main>
+
+  <div class="modal-backdrop" id="reset-confirm-dialog" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title" aria-describedby="reset-confirm-text">
+      <h2 id="reset-confirm-title">Nova partida</h2>
+      <p id="reset-confirm-text">Si continues, s'eliminaran tots els números entrats fins ara. Vols continuar?</p>
+      <div class="modal-actions">
+        <button class="ghost" id="reset-cancel-btn" type="button">Cancel·la</button>
+        <button class="primary" id="reset-confirm-btn" type="button">Sí, reinicia</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
