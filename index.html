@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ca">
 <head>
   <meta charset="UTF-8">
@@ -6,6 +6,8 @@
   <!--Títol-->
   <title>Quina de Nadal</title>
   <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0c1724">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -26,10 +28,26 @@
               <line x1="4" y1="12" x2="20" y2="12"></line>
               <line x1="4" y1="17" x2="20" y2="17"></line>
             </svg>
-            <span class="sr-only">Obre menu</span>
+            <span class="sr-only">Obre menú</span>
           </button>
 
           <div class="top-menu" id="top-menu" hidden>
+            <button class="ghost menu-action" id="reset-btn" type="button">Nova partida</button>
+            <a class="ghost link-btn menu-action" href="cartons.html" target="_blank" rel="noopener noreferrer">Genera cartrons</a>
+
+            <div class="menu-field">
+              <span>Set de cartrons</span>
+              <button class="ghost menu-action" id="import-ticket-set" type="button">Importa set de cartrons</button>
+              <button class="ghost menu-action" id="clear-ticket-set" type="button">Esborra set de cartrons</button>
+              <button class="ghost menu-action" id="show-winning-tickets" type="button" aria-expanded="false" aria-controls="winning-tickets-panel">Veure cartrons guanyadors</button>
+              <div id="winning-tickets-panel" class="winning-panel" hidden>
+                <ul id="winning-ticket-list" class="winning-list"></ul>
+                <p class="menu-note" id="winning-ticket-empty">Encara no hi ha cartrons guanyadors.</p>
+              </div>
+              <input type="file" id="ticket-set-file" accept="application/json,.json" hidden>
+              <p class="menu-note" id="ticket-import-status" aria-live="polite"></p>
+            </div>
+
             <div class="menu-field">
               <span>Tema</span>
               <div class="segmented segmented-3" role="group" aria-label="Selector de tema">
@@ -44,19 +62,13 @@
               </div>
             </div>
 
-            <div class="menu-field">
+            <div class="menu-field" hidden>
               <span>Funcionament</span>
-              <div class="segmented segmented-2" role="group" aria-label="Selector de funcionament">
+              <div class="segmented segmented-1" role="group" aria-label="Selector de funcionament">
                 <input type="radio" name="play-mode" id="mode-opt-auto" value="random">
                 <label for="mode-opt-auto">Auto</label>
-
-                <input type="radio" name="play-mode" id="mode-opt-webcam" value="camera">
-                <label for="mode-opt-webcam">Webcam</label>
               </div>
             </div>
-
-            <button class="ghost menu-action" id="reset-btn" type="button">Nova partida</button>
-            <a class="ghost link-btn menu-action" href="cartons.html">Genera cartrons</a>
           </div>
         </div>
       </div>
@@ -64,50 +76,27 @@
 
     <section class="content-grid">
       <section class="display card">
-        <p class="last-number-label"></p>
-        <div class="big-number" id="current-number">--</div>
+        <p class="last-number-label" id="last-number-label">Preparat per començar</p>
+        <div class="big-number" id="current-number" aria-live="polite" aria-atomic="true">--</div>
 
         <section id="random-panel" aria-label="Mode aleatori">
           <div class="controls">
-            <button class="primary" id="draw-btn">Treure numero aleatori</button>
+            <button class="primary" id="draw-btn" type="button">Treure número aleatori</button>
           </div>
-          <p class="note">Prem espai o el boto per treure un numero.</p>
+          <p class="note">Prem espai o el botó per treure un número.</p>
         </section>
-
-        <section class="camera-panel hidden-panel" id="camera-panel" aria-label="Lectura de numero amb camera">
-          <h3 class="camera-title">Mode bombo + OCR</h3>
-          <div class="cam-frame">
-            <video id="cam-preview" class="cam-preview" playsinline muted aria-label="Vista previa camera"></video>
-            <div class="cam-overlay" aria-hidden="true">
-              <div class="ocr-target-box"></div>
-            </div>
-          </div>
-          <canvas id="cam-capture" class="cam-capture" width="640" height="480" aria-hidden="true"></canvas>
-          <div class="camera-controls">
-            <button class="ghost" id="start-cam-btn" type="button">Inicia camera</button>
-            <button class="ghost" id="stop-cam-btn" type="button" disabled>Atura camera</button>
-            <button class="primary" id="ocr-read-btn" type="button" disabled>Llegeix numero del bombo</button>
-          </div>
-          <div class="camera-options">
-            <label>
-              <input type="checkbox" id="ocr-auto-mark">
-              Marcat automatic si la confianca es bona
-            </label>
-          </div>
-          <p class="note ocr-status" id="ocr-status">Activa la camera i fes una lectura per suggerir el numero.</p>
-          <button class="ghost" id="ocr-confirm-btn" type="button" hidden>Marcar numero suggerit</button>
-        </section>
+        <p class="ticket-set-mini" id="ticket-tracker-status" data-state="empty" aria-live="polite" title="Si carregues un set de cartrons, podràs comprovar directament els cartrons guanyadors.">
+          <span class="ticket-state-icon" aria-hidden="true">✖</span>
+          <span class="ticket-state-text">Set de cartrons: no carregat.</span>
+        </p>
 
       </section>
 
-      <section class="grid-section card">
-        <div class="grid-header">
-        </div>
+      <section class="grid-section card" aria-label="Tauler de números">
         <div class="grid" id="board"></div>
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
