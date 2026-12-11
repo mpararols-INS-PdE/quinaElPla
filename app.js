@@ -11,6 +11,7 @@
   const drawnLabel = document.getElementById('drawn-count');
   const drawBtn = document.getElementById('draw-btn');
   const resetBtn = document.getElementById('reset-btn');
+  const fullscreenBtn = document.getElementById('fullscreen-btn');
   const menuToggle = document.getElementById('menu-toggle');
   const topMenu = document.getElementById('top-menu');
   const themeAutoInput = document.getElementById('theme-opt-auto');
@@ -89,6 +90,7 @@
   // Events principals
   drawBtn?.addEventListener('click', drawNumber);
   resetBtn?.addEventListener('click', requestResetGame);
+  fullscreenBtn?.addEventListener('click', toggleFullscreen);
   menuToggle?.addEventListener('click', toggleTopMenu);
   [themeAutoInput, themeDarkInput, themeLightInput].forEach((input) => {
     input?.addEventListener('change', () => {
@@ -151,6 +153,7 @@
     stopCamera();
     void terminateOcrWorker();
   });
+  document.addEventListener('fullscreenchange', updateFullscreenButtonLabel);
 
   initTheme();
   registerServiceWorker();
@@ -160,6 +163,7 @@
   initTicketTracking();
   initTicketImportControls();
   initGameState();
+  updateFullscreenButtonLabel();
 
   function getDrawAnimationDurationMs() {
     const custom = window.__quinaTestConfig?.drawAnimationMs;
@@ -313,6 +317,30 @@
     const shouldReset = window.confirm('Si continues, s\'eliminaran tots els números entrats fins ara. Vols continuar?');
     if (!shouldReset) return;
     resetGame();
+  }
+
+  async function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      try {
+        await document.documentElement.requestFullscreen();
+      } catch (err) {
+        // Ignora errors (p. ex. bloqueig del navegador)
+      }
+    } else {
+      try {
+        await document.exitFullscreen();
+      } catch (err) {
+        // Ignora errors en sortir de pantalla completa
+      }
+    }
+    closeTopMenu();
+    updateFullscreenButtonLabel();
+  }
+
+  function updateFullscreenButtonLabel() {
+    if (!fullscreenBtn) return;
+    const active = Boolean(document.fullscreenElement);
+    fullscreenBtn.textContent = active ? 'Sortir de pantalla completa' : 'Pantalla completa';
   }
 
   function resetGame() {
