@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ca">
 <head>
   <meta charset="UTF-8">
@@ -6,6 +6,8 @@
   <!--Títol-->
   <title>Quina de Nadal</title>
   <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0c1724">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,48 +21,78 @@
       <div class="stats">
         <span class="pill" id="remaining">Restants: 90</span>
         <span class="pill" id="drawn-count">Trets: 0</span>
-        <button class="pill-btn" id="theme-toggle" aria-pressed="false" type="button">
-          <span class="icon sun" aria-hidden="true">
-            <svg viewBox="0 0 24 24" role="presentation">
-              <circle cx="12" cy="12" r="4"></circle>
-              <g>
-                <line x1="12" y1="2" x2="12" y2="5"></line>
-                <line x1="12" y1="19" x2="12" y2="22"></line>
-                <line x1="4.22" y1="4.22" x2="6.34" y2="6.34"></line>
-                <line x1="17.66" y1="17.66" x2="19.78" y2="19.78"></line>
-                <line x1="2" y1="12" x2="5" y2="12"></line>
-                <line x1="19" y1="12" x2="22" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="6.34" y2="17.66"></line>
-                <line x1="17.66" y1="6.34" x2="19.78" y2="4.22"></line>
-              </g>
+        <div class="top-actions">
+          <button class="pill-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="top-menu" type="button">
+            <svg viewBox="0 0 24 24" role="presentation" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
             </svg>
-          </span>
-          <span class="icon moon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" role="presentation">
-              <path d="M21 14.5a9 9 0 0 1-11.5-11A9 9 0 1 0 21 14.5z"></path>
-            </svg>
-          </span>
-          <span class="sr-only">Canvia tema</span>
-        </button>
+            <span class="sr-only">Obre menú</span>
+          </button>
+
+          <div class="top-menu" id="top-menu" hidden>
+            <button class="ghost menu-action" id="reset-btn" type="button">Nova partida</button>
+            <a class="ghost link-btn menu-action" href="cartons.html" target="_blank" rel="noopener noreferrer">Genera cartrons</a>
+
+            <div class="menu-field">
+              <span>Set de cartrons</span>
+              <button class="ghost menu-action" id="import-ticket-set" type="button">Importa set de cartrons</button>
+              <button class="ghost menu-action" id="clear-ticket-set" type="button">Esborra set de cartrons</button>
+              <button class="ghost menu-action" id="show-winning-tickets" type="button" aria-expanded="false" aria-controls="winning-tickets-panel">Veure cartrons guanyadors</button>
+              <div id="winning-tickets-panel" class="winning-panel" hidden>
+                <ul id="winning-ticket-list" class="winning-list"></ul>
+                <p class="menu-note" id="winning-ticket-empty">Encara no hi ha cartrons guanyadors.</p>
+              </div>
+              <input type="file" id="ticket-set-file" accept="application/json,.json" hidden>
+              <p class="menu-note" id="ticket-import-status" aria-live="polite"></p>
+            </div>
+
+            <div class="menu-field">
+              <span>Tema</span>
+              <div class="segmented segmented-3" role="group" aria-label="Selector de tema">
+                <input type="radio" name="theme-mode" id="theme-opt-auto" value="auto">
+                <label for="theme-opt-auto">Auto</label>
+
+                <input type="radio" name="theme-mode" id="theme-opt-dark" value="dark">
+                <label for="theme-opt-dark">Fosc</label>
+
+                <input type="radio" name="theme-mode" id="theme-opt-light" value="light">
+                <label for="theme-opt-light">Clar</label>
+              </div>
+            </div>
+
+            <div class="menu-field" hidden>
+              <span>Funcionament</span>
+              <div class="segmented segmented-1" role="group" aria-label="Selector de funcionament">
+                <input type="radio" name="play-mode" id="mode-opt-auto" value="random">
+                <label for="mode-opt-auto">Auto</label>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
     <section class="content-grid">
       <section class="display card">
-        <div class="big-number" id="current-number">--</div>
-        <div class="controls">
-          <button class="primary" id="draw-btn">Treure numero</button>
-        </div>
-        <p class="note">Prem espai o el boto per treure un numero.</p>
-        <div class="reset-row">
-          <button class="ghost reset-btn" id="reset-btn">Nova partida</button>
-          <a class="ghost link-btn" href="cartons.html">Genera cartrons</a>
-        </div>
+        <p class="last-number-label" id="last-number-label">Preparat per començar</p>
+        <div class="big-number" id="current-number" aria-live="polite" aria-atomic="true">--</div>
+
+        <section id="random-panel" aria-label="Mode aleatori">
+          <div class="controls">
+            <button class="primary" id="draw-btn" type="button">Treure número aleatori</button>
+          </div>
+          <p class="note">Prem espai o el botó per treure un número.</p>
+        </section>
+        <p class="ticket-set-mini" id="ticket-tracker-status" data-state="empty" aria-live="polite" title="Si carregues un set de cartrons, podràs comprovar directament els cartrons guanyadors.">
+          <span class="ticket-state-icon" aria-hidden="true">✖</span>
+          <span class="ticket-state-text">Set de cartrons: no carregat.</span>
+        </p>
+
       </section>
 
-      <section class="grid-section card">
-        <div class="grid-header">
-        </div>
+      <section class="grid-section card" aria-label="Tauler de números">
         <div class="grid" id="board"></div>
       </section>
     </section>

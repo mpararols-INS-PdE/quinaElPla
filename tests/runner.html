@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <title>Tests — Quina de Nadal</title>
+  <style>
+    body { font-family: monospace; background: #0f172a; color: #e2e8f0; padding: 16px; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    iframe { border: 1px solid #334155; display: block; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <h1>Suite de proves — Quina de Nadal</h1>
+  <pre id="output">Executant proves...</pre>
+  <div id="sandbox"></div>
+
+  <script>
+    (() => {
+      const tests = [];
+      const results = [];
+
+      function assert(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+
+      function assertEqual(actual, expected, msg) {
+        if (actual !== expected) {
+          throw new Error(`${msg || 'Mismatch'}: esperat ${JSON.stringify(expected)}, obtingut ${JSON.stringify(actual)}`);
+        }
+      }
+
+      function assertDeepEqual(actual, expected, msg) {
+        const a = JSON.stringify(actual);
+        const b = JSON.stringify(expected);
+        if (a !== b) {
+          throw new Error(`${msg || 'Deep mismatch'}: esperat ${b}, obtingut ${a}`);
+        }
+      }
+
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      async function loadIframe(src, { width = 1024, height = 768 } = {}) {
+        const sandbox = document.getElementById('sandbox');
+        const iframe = document.createElement('iframe');
+        iframe.style.width = `${width}px`;
+        iframe.style.height = `${height}px`;
+        iframe.src = src;
+        sandbox.appendChild(iframe);
+        await new Promise((resolve, reject) => {
+          iframe.onload = resolve;
+          iframe.onerror = reject;
+        });
+        return iframe;
+      }
+
+      async function reloadIframe(iframe) {
+        await new Promise((resolve, reject) => {
+          iframe.onload = resolve;
+          iframe.onerror = reject;
+          iframe.contentWindow.location.reload();
+        });
+      }
+
+      function clearSandbox() {
+        document.getElementById('sandbox').innerHTML = '';
+      }
+
+      function test(name, fn) {
+        tests.push({ name, fn });
+      }
+
+      async function runAll() {
+        for (const t of tests) {
+          clearSandbox();
+          try {
+            await t.fn();
+            results.push({ name: t.name, ok: true });
+          } catch (err) {
+            results.push({ name: t.name, ok: false, error: err?.stack || err?.message || String(err) });
+          }
+        }
+        clearSandbox();
+
+        const passed = results.filter((r) => r.ok).length;
+        const failed = results.length - passed;
+        const lines = results.map((r) =>
+          r.ok ? `PASS: ${r.name}` : `FAIL: ${r.name}\n  -> ${r.error}`
+        );
+        lines.push('');
+        lines.push(`Resum: ${passed}/${results.length} passades, ${failed} fallades.`);
+        document.getElementById('output').textContent = lines.join('\n');
+
+        const summary = { total: results.length, passed, failed, results };
+        window.__testSummary = summary;
+
+        try {
+          await fetch('/__test_report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(summary),
+          });
+        } catch (err) {
+          // Quan s'obre directament sense runner Python
+        }
+      }
+
+      window.__TestHarness = {
+        test,
+        assert,
+        assertEqual,
+        assertDeepEqual,
+        sleep,
+        loadIframe,
+        reloadIframe,
+        runAll,
+      };
+    })();
+  </script>
+  <script src="app.test.js"></script>
+  <script src="cartons.test.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      window.__TestHarness.runAll();
+    });
+  </script>
+</body>
+</html>
