@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'quina-v1.0.0';
+const CACHE_VERSION = 'quina-v1.0.1';
 const CACHE_NAME = `quina-static-${CACHE_VERSION}`;
 
 const CORE_ASSETS = [
