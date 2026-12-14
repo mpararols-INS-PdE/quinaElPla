@@ -340,7 +340,7 @@ body.fullscreen-mode .hero {
 }
 
 body.fullscreen-mode .content-grid {
-  grid-template-columns: minmax(320px, 30vw) 1fr;
+  grid-template-columns: clamp(220px, 23vw, 300px) 1fr;
   min-height: calc(100vh - 110px);
   gap: 12px;
 }
@@ -351,17 +351,23 @@ body.fullscreen-mode .grid-section {
 }
 
 body.fullscreen-mode .big-number {
-  width: min(100%, 360px);
+  width: 100%;
   font-size: clamp(84px, 14vh, 180px);
 }
 
 body.fullscreen-mode .grid {
+  flex: 1;
+  height: 100%;
   gap: 10px;
+  grid-template-rows: repeat(9, minmax(0, 1fr));
 }
 
 body.fullscreen-mode .cell {
-  padding: 14px 6px;
+  padding: 0;
   font-size: clamp(16px, 1.8vw, 30px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .display {
@@ -693,6 +699,10 @@ button:disabled {
 .grid-section {
   padding: 16px 18px 20px;
   height: 100%;
+}
+
+body.fullscreen-mode .grid-section {
+  display: flex;
 }
 
 .grid {
